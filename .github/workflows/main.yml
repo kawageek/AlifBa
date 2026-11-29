@@ -14,11 +14,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       # Le SDK Android est deja installe sur les machines GitHub (ANDROID_HOME)
       - name: Installer les dependances
         run: |
           npm install
           npm install --no-save typescript
+      - name: Enregistrer les voix (voix neuronales)
+        run: |
+          pip install edge-tts
+          node tools/phrases.js > tools/phrases.json
+          python3 tools/gen_audio.py
       - name: Copier l'appli web dans le projet Android
         run: npx cap sync android
       - name: Compiler l'APK
@@ -27,7 +35,7 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: AlifBa-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
