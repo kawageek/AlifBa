@@ -16,7 +16,9 @@ jobs:
           java-version: 21
       # Le SDK Android est deja installe sur les machines GitHub (ANDROID_HOME)
       - name: Installer les dependances
-        run: npm install
+        run: |
+          npm install
+          npm install --no-save typescript
       - name: Copier l'appli web dans le projet Android
         run: npx cap sync android
       - name: Compiler l'APK
